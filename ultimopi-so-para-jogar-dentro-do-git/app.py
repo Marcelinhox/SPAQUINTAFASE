@@ -84,14 +84,74 @@ def _serializer():
 
 # ---------------- ROTAS ----------------
 
+@app.route('/aluno/login', methods=['GET', 'POST'])
+def aluno_login():
+    if request.method == 'POST':
+        email = request.form['email'].strip().lower()
+        senha = request.form['senha']
+        usuario = User.query.filter_by(email=email).first()
+
+        if usuario and usuario.verificar_senha(senha):
+            login_user(usuario)
+            log = Log(id_usuario=usuario.id, acao='Login Aluno',
+                      descricao='Aluno fez login no portal', ip=request.remote_addr)
+            db.session.add(log)
+            db.session.commit()
+            return redirect(url_for('matricula'))
+        else:
+            flash('E-mail ou senha incorretos.', 'danger')
+
+    return render_template('aluno_login.html')
+
+@app.route('/aluno/cadastro', methods=['GET', 'POST'])
+def aluno_cadastro():
+    if request.method == 'POST':
+        nome = request.form.get('nome', '').strip()
+        cpf = request.form.get('cpf', '').strip()
+        num_mat = request.form.get('numero_matricula', '').strip()
+        email = request.form.get('email', '').strip().lower()
+        senha = request.form.get('senha', '')
+        confirmar = request.form.get('confirmar', '')
+
+        if User.query.filter_by(email=email).first():
+            flash('E-mail já cadastrado.', 'danger')
+            return render_template('aluno_cadastro.html')
+
+        if User.query.filter_by(cpf=cpf).first():
+            flash('CPF já cadastrado.', 'danger')
+            return render_template('aluno_cadastro.html')
+
+        if senha != confirmar:
+            flash('As senhas não coincidem.', 'danger')
+            return render_template('aluno_cadastro.html')
+
+        try:
+            novo_usuario = User(nome=nome, email=email, cargo='Aluno', cpf=cpf, numero_matricula=num_mat)
+            novo_usuario.senha = senha
+            db.session.add(novo_usuario)
+            db.session.commit()
+            flash('Cadastro de aluno realizado com sucesso!', 'success')
+            return redirect(url_for('aluno_login'))
+        except Exception as e:
+            db.session.rollback()
+            app.logger.exception("Erro ao cadastrar aluno: %s", e)
+            flash('Erro ao cadastrar. Tente novamente.', 'danger')
+
+    return render_template('aluno_cadastro.html')
+
 @app.route('/matricula', methods=['GET', 'POST'])
 @login_required
 def matricula():
+    # Verifica se já existe matrícula anterior para puxar dados
+    ultima_matricula = Enrollment.query.filter_by(user_id=current_user.id).order_by(Enrollment.data_cadastro.desc()).first()
+    tipo = "Rematrícula" if ultima_matricula else "Matrícula"
+
     if request.method == 'POST':
         try:
             # Puxa dados do formulário
             nova_matricula = Enrollment(
                 user_id=current_user.id,
+                tipo_registro=tipo,
                 email=current_user.email,
                 periodo_ingresso=request.form.get('periodo_ingresso'),
                 curso=request.form.get('curso'),
@@ -133,14 +193,17 @@ def matricula():
             db.session.add(log)
             db.session.commit()
 
-            flash('Matrícula/Rematrícula realizada com sucesso!', 'success')
+            flash(f'{tipo} realizada com sucesso!', 'success')
+            # Se for aluno, redireciona para uma página de sucesso ou volta pro form
+            if current_user.cargo == 'Aluno':
+                return render_template('matricula.html', ultima=nova_matricula, tipo=tipo, readonly=True)
             return redirect(url_for('analises'))
         except Exception as e:
             db.session.rollback()
             app.logger.exception("Erro ao salvar matrícula: %s", e)
             flash('Erro ao processar matrícula. Tente novamente.', 'danger')
 
-    return render_template('matricula.html')
+    return render_template('matricula.html', ultima=ultima_matricula, tipo=tipo)
 
 @app.route('/')
 def home():

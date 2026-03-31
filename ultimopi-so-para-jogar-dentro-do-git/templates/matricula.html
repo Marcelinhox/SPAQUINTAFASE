@@ -77,40 +77,54 @@
     <div class="text-center mb-4">
         <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo FMP" style="width: 200px;">
     </div>
-    <h2>Formulário de Matrícula e Rematrícula</h2>
+    <h2>Formulário de {{ tipo }}</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="alert alert-success">
+          {% for category, msg in messages %}{{ msg }}{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
 
     <form method="POST" action="{{ url_for('matricula') }}">
-      <div class="mb-3">
-        <label class="form-label">E-mail Institucional</label>
-        <input type="email" name="email" class="form-control" value="{{ current_user.email }}" readonly>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label">Número de Matrícula</label>
+            <input type="text" class="form-control" value="{{ current_user.numero_matricula }}" readonly>
+        </div>
+        <div class="col-md-6 mb-3">
+            <label class="form-label">E-mail Institucional</label>
+            <input type="email" name="email" class="form-control" value="{{ current_user.email }}" readonly>
+        </div>
       </div>
 
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Em qual ano/semestre entrou na faculdade?</label>
-          <select name="periodo_ingresso" class="form-select" required>
+          <select name="periodo_ingresso" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
-            <option>2022/1º</option>
-            <option>2022/2º</option>
-            <option>2023/1º</option>
-            <option>2023/2º</option>
-            <option>2024/1º</option>
-            <option>2024/2º</option>
-            <option>2024/3º</option>
-            <option>2025/1º</option>
-            <option>2025/2º</option>
-            <option>2026/1º</option>
-            <option>2026/2º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2022/1º' }}>2022/1º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2022/2º' }}>2022/2º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2023/1º' }}>2023/1º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2023/2º' }}>2023/2º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2024/1º' }}>2024/1º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2024/2º' }}>2024/2º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2024/3º' }}>2024/3º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2025/1º' }}>2025/1º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2025/2º' }}>2025/2º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2026/1º' }}>2026/1º</option>
+            <option {{ 'selected' if ultima and ultima.periodo_ingresso == '2026/2º' }}>2026/2º</option>
           </select>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Qual curso você faz na FMP?</label>
-          <select name="curso" class="form-select" required>
+          <select name="curso" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
-            <option>Administração</option>
-            <option>Análise e Desenvolvimento de Sistemas</option>
-            <option>Pedagogia</option>
-            <option>Outro</option>
+            <option {{ 'selected' if ultima and ultima.curso == 'Administração' }}>Administração</option>
+            <option {{ 'selected' if ultima and ultima.curso == 'Análise e Desenvolvimento de Sistemas' }}>Análise e Desenvolvimento de Sistemas</option>
+            <option {{ 'selected' if ultima and ultima.curso == 'Pedagogia' }}>Pedagogia</option>
+            <option {{ 'selected' if ultima and ultima.curso == 'Outro' }}>Outro</option>
           </select>
         </div>
       </div>
@@ -118,23 +132,23 @@
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Qual fase você está cursando?</label>
-          <select name="fase" class="form-select" required>
+          <select name="fase" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
             {% for i in range(1, 9) %}
-            <option>{{ i }}º fase</option>
+            <option {{ 'selected' if ultima and ultima.fase == (i|string + 'º fase') }}>{{ i }}º fase</option>
             {% endfor %}
           </select>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Qual sua idade?</label>
-          <select name="faixa_etaria" class="form-select" required>
+          <select name="faixa_etaria" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
-            <option>18 - 22 anos</option>
-            <option>23 - 27 anos</option>
-            <option>28 - 32 anos</option>
-            <option>33 - 37 anos</option>
-            <option>38 - 42 anos</option>
-            <option>+ 42 anos</option>
+            <option {{ 'selected' if ultima and ultima.faixa_etaria == '18 - 22 anos' }}>18 - 22 anos</option>
+            <option {{ 'selected' if ultima and ultima.faixa_etaria == '23 - 27 anos' }}>23 - 27 anos</option>
+            <option {{ 'selected' if ultima and ultima.faixa_etaria == '28 - 32 anos' }}>28 - 32 anos</option>
+            <option {{ 'selected' if ultima and ultima.faixa_etaria == '33 - 37 anos' }}>33 - 37 anos</option>
+            <option {{ 'selected' if ultima and ultima.faixa_etaria == '38 - 42 anos' }}>38 - 42 anos</option>
+            <option {{ 'selected' if ultima and ultima.faixa_etaria == '+ 42 anos' }}>+ 42 anos</option>
           </select>
         </div>
       </div>
@@ -145,41 +159,41 @@
         <label class="form-label">Tem diagnóstico ou investigação de alguma deficiência?</label>
         <div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="tem_deficiencia" id="def_nao" value="Não" checked onchange="toggleField('def_extra', false)">
+            <input class="form-check-input" type="radio" name="tem_deficiencia" id="def_nao" value="Não" {{ 'checked' if ultima and ultima.tem_deficiencia == 'Não' }} onchange="toggleField('def_extra', false)" {{ 'disabled' if readonly }} required>
             <label class="form-check-label" for="def_nao">Não</label>
           </div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="tem_deficiencia" id="def_sim" value="Sim" onchange="toggleField('def_extra', true)">
+            <input class="form-check-input" type="radio" name="tem_deficiencia" id="def_sim" value="Sim" {{ 'checked' if ultima and ultima.tem_deficiencia == 'Sim' }} onchange="toggleField('def_extra', true)" {{ 'disabled' if readonly }} required>
             <label class="form-check-label" for="def_sim">Sim</label>
           </div>
         </div>
-        <div id="def_extra" class="conditional-field">
+        <div id="def_extra" class="conditional-field" style="{{ 'display:block;' if ultima and ultima.tem_deficiencia == 'Sim' }}">
           <label class="form-label">Qual?</label>
-          <input type="text" name="qual_deficiencia" class="form-control" placeholder="Especifique a deficiência">
+          <input type="text" name="qual_deficiencia" class="form-control" placeholder="Especifique a deficiência" value="{{ ultima.qual_deficiencia if ultima else '' }}" {{ 'readonly' if readonly }}>
         </div>
       </div>
 
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Qual sua cor/raça?</label>
-          <select name="cor_raca" class="form-select" required>
+          <select name="cor_raca" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
-            <option>Indígena</option>
-            <option>Preto</option>
-            <option>Pardo</option>
-            <option>Branco</option>
-            <option>Amarelo (Oriental)</option>
+            <option {{ 'selected' if ultima and ultima.cor_raca == 'Indígena' }}>Indígena</option>
+            <option {{ 'selected' if ultima and ultima.cor_raca == 'Preto' }}>Preto</option>
+            <option {{ 'selected' if ultima and ultima.cor_raca == 'Pardo' }}>Pardo</option>
+            <option {{ 'selected' if ultima and ultima.cor_raca == 'Branco' }}>Branco</option>
+            <option {{ 'selected' if ultima and ultima.cor_raca == 'Amarelo (Oriental)' }}>Amarelo (Oriental)</option>
           </select>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Selecione seu gênero:</label>
-          <select name="genero" class="form-select" required>
+          <select name="genero" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
-            <option>Masculino</option>
-            <option>Feminino</option>
-            <option>Transgênero</option>
-            <option>Não Binário</option>
-            <option>Prefiro não dizer</option>
+            <option {{ 'selected' if ultima and ultima.genero == 'Masculino' }}>Masculino</option>
+            <option {{ 'selected' if ultima and ultima.genero == 'Feminino' }}>Feminino</option>
+            <option {{ 'selected' if ultima and ultima.genero == 'Transgênero' }}>Transgênero</option>
+            <option {{ 'selected' if ultima and ultima.genero == 'Não Binário' }}>Não Binário</option>
+            <option {{ 'selected' if ultima and ultima.genero == 'Prefiro não dizer' }}>Prefiro não dizer</option>
           </select>
         </div>
       </div>
@@ -187,40 +201,40 @@
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Onde você mora?</label>
-          <select name="cidade" class="form-select" required>
+          <select name="cidade" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
-            <option>Palhoça</option>
-            <option>São José</option>
-            <option>Santo Amaro</option>
-            <option>Biguaçu</option>
-            <option>Paulo Lopes</option>
-            <option>Florianópolis</option>
+            <option {{ 'selected' if ultima and ultima.cidade == 'Palhoça' }}>Palhoça</option>
+            <option {{ 'selected' if ultima and ultima.cidade == 'São José' }}>São José</option>
+            <option {{ 'selected' if ultima and ultima.cidade == 'Santo Amaro' }}>Santo Amaro</option>
+            <option {{ 'selected' if ultima and ultima.cidade == 'Biguaçu' }}>Biguaçu</option>
+            <option {{ 'selected' if ultima and ultima.cidade == 'Paulo Lopes' }}>Paulo Lopes</option>
+            <option {{ 'selected' if ultima and ultima.cidade == 'Florianópolis' }}>Florianópolis</option>
           </select>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Tipo de Moradia:</label>
-          <select name="tipo_moradia" class="form-select" required>
+          <select name="tipo_moradia" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
-            <option>Aluguel</option>
-            <option>Casa própria</option>
-            <option>De favor</option>
-            <option>Hotel</option>
-            <option>Com os pais</option>
+            <option {{ 'selected' if ultima and ultima.tipo_moradia == 'Aluguel' }}>Aluguel</option>
+            <option {{ 'selected' if ultima and ultima.tipo_moradia == 'Casa própria' }}>Casa própria</option>
+            <option {{ 'selected' if ultima and ultima.tipo_moradia == 'De favor' }}>De favor</option>
+            <option {{ 'selected' if ultima and ultima.tipo_moradia == 'Hotel' }}>Hotel</option>
+            <option {{ 'selected' if ultima and ultima.tipo_moradia == 'Com os pais' }}>Com os pais</option>
           </select>
         </div>
       </div>
 
       <div class="mb-3">
         <label class="form-label">Qual sua escolaridade?</label>
-        <select name="escolaridade" class="form-select" required>
+        <select name="escolaridade" class="form-select" required {{ 'disabled' if readonly }}>
           <option value="">Selecione...</option>
-          <option>Ensino médio completo</option>
-          <option>Ensino médio + técnico completo</option>
-          <option>Ensino superior incompleto</option>
-          <option>Ensino superior completo</option>
-          <option>Pós graduação</option>
-          <option>Mestrado</option>
-          <option>Doutorado</option>
+          <option {{ 'selected' if ultima and ultima.escolaridade == 'Ensino médio completo' }}>Ensino médio completo</option>
+          <option {{ 'selected' if ultima and ultima.escolaridade == 'Ensino médio + técnico completo' }}>Ensino médio + técnico completo</option>
+          <option {{ 'selected' if ultima and ultima.escolaridade == 'Ensino superior incompleto' }}>Ensino superior incompleto</option>
+          <option {{ 'selected' if ultima and ultima.escolaridade == 'Ensino superior completo' }}>Ensino superior completo</option>
+          <option {{ 'selected' if ultima and ultima.escolaridade == 'Pós graduação' }}>Pós graduação</option>
+          <option {{ 'selected' if ultima and ultima.escolaridade == 'Mestrado' }}>Mestrado</option>
+          <option {{ 'selected' if ultima and ultima.escolaridade == 'Doutorado' }}>Doutorado</option>
         </select>
       </div>
 
@@ -229,58 +243,61 @@
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Você trabalha?</label>
-          <select name="trabalha" class="form-select" required>
-            <option>Sim</option>
-            <option>Não</option>
+          <select name="trabalha" class="form-select" required {{ 'disabled' if readonly }}>
+            <option value="">Selecione...</option>
+            <option {{ 'selected' if ultima and ultima.trabalha == 'Sim' }}>Sim</option>
+            <option {{ 'selected' if ultima and ultima.trabalha == 'Não' }}>Não</option>
           </select>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Trabalha na área em que estuda?</label>
-          <select name="trabalha_na_area" class="form-select" required>
-            <option>Sim</option>
-            <option>Não</option>
+          <select name="trabalha_na_area" class="form-select" required {{ 'disabled' if readonly }}>
+            <option value="">Selecione...</option>
+            <option {{ 'selected' if ultima and ultima.trabalha_na_area == 'Sim' }}>Sim</option>
+            <option {{ 'selected' if ultima and ultima.trabalha_na_area == 'Não' }}>Não</option>
           </select>
         </div>
       </div>
 
       <div class="mb-3">
         <label class="form-label">Qual sua principal atividade?</label>
-        <select name="atividade_principal" class="form-select" required>
+        <select name="atividade_principal" class="form-select" required {{ 'disabled' if readonly }}>
           <option value="">Selecione...</option>
-          <option>Apenas estudo</option>
-          <option>Estágio</option>
-          <option>CLT</option>
-          <option>Autônomo/trabalho informal/freelancer</option>
-          <option>Empreendedor/MEI</option>
-          <option>Empresário</option>
-          <option>Desempregado</option>
-          <option>Outro</option>
+          <option {{ 'selected' if ultima and ultima.atividade_principal == 'Apenas estudo' }}>Apenas estudo</option>
+          <option {{ 'selected' if ultima and ultima.atividade_principal == 'Estágio' }}>Estágio</option>
+          <option {{ 'selected' if ultima and ultima.atividade_principal == 'CLT' }}>CLT</option>
+          <option {{ 'selected' if ultima and ultima.atividade_principal == 'Autônomo/trabalho informal/freelancer' }}>Autônomo/trabalho informal/freelancer</option>
+          <option {{ 'selected' if ultima and ultima.atividade_principal == 'Empreendedor/MEI' }}>Empreendedor/MEI</option>
+          <option {{ 'selected' if ultima and ultima.atividade_principal == 'Empresário' }}>Empresário</option>
+          <option {{ 'selected' if ultima and ultima.atividade_principal == 'Desempregado' }}>Desempregado</option>
+          <option {{ 'selected' if ultima and ultima.atividade_principal == 'Outro' }}>Outro</option>
         </select>
       </div>
 
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Jornada diária de trabalho (média):</label>
-          <select name="jornada_trabalho" class="form-select" required>
-            <option>0h (não trabalho)</option>
-            <option>4h</option>
-            <option>6h</option>
-            <option>8h</option>
-            <option>10h</option>
-            <option>12h</option>
+          <select name="jornada_trabalho" class="form-select" required {{ 'disabled' if readonly }}>
+            <option value="">Selecione...</option>
+            <option {{ 'selected' if ultima and ultima.jornada_trabalho == '0h (não trabalho)' }}>0h (não trabalho)</option>
+            <option {{ 'selected' if ultima and ultima.jornada_trabalho == '4h' }}>4h</option>
+            <option {{ 'selected' if ultima and ultima.jornada_trabalho == '6h' }}>6h</option>
+            <option {{ 'selected' if ultima and ultima.jornada_trabalho == '8h' }}>8h</option>
+            <option {{ 'selected' if ultima and ultima.jornada_trabalho == '10h' }}>10h</option>
+            <option {{ 'selected' if ultima and ultima.jornada_trabalho == '12h' }}>12h</option>
           </select>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Qual sua faixa de renda?</label>
-          <select name="faixa_renda" class="form-select" required>
+          <select name="faixa_renda" class="form-select" required {{ 'disabled' if readonly }}>
             <option value="">Selecione...</option>
-            <option>500,00 - 1000,00</option>
-            <option>1100,00 - 1700,00</option>
-            <option>1800,00 - 2300,00</option>
-            <option>2400,00 - 3000,00</option>
-            <option>3100,00 - 3700,00</option>
-            <option>3800,00 - 4500,00</option>
-            <option>+ 4600,00</option>
+            <option {{ 'selected' if ultima and ultima.faixa_renda == '500,00 - 1000,00' }}>500,00 - 1000,00</option>
+            <option {{ 'selected' if ultima and ultima.faixa_renda == '1100,00 - 1700,00' }}>1100,00 - 1700,00</option>
+            <option {{ 'selected' if ultima and ultima.faixa_renda == '1800,00 - 2300,00' }}>1800,00 - 2300,00</option>
+            <option {{ 'selected' if ultima and ultima.faixa_renda == '2400,00 - 3000,00' }}>2400,00 - 3000,00</option>
+            <option {{ 'selected' if ultima and ultima.faixa_renda == '3100,00 - 3700,00' }}>3100,00 - 3700,00</option>
+            <option {{ 'selected' if ultima and ultima.faixa_renda == '3800,00 - 4500,00' }}>3800,00 - 4500,00</option>
+            <option {{ 'selected' if ultima and ultima.faixa_renda == '+ 4600,00' }}>+ 4600,00</option>
           </select>
         </div>
       </div>
@@ -289,17 +306,17 @@
         <label class="form-label">Tem filhos/dependentes?</label>
         <div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="tem_filhos" id="filhos_nao" value="Não" checked onchange="toggleField('filhos_extra', false)">
+            <input class="form-check-input" type="radio" name="tem_filhos" id="filhos_nao" value="Não" {{ 'checked' if ultima and ultima.tem_filhos == 'Não' }} onchange="toggleField('filhos_extra', false)" {{ 'disabled' if readonly }} required>
             <label class="form-check-label" for="filhos_nao">Não</label>
           </div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="tem_filhos" id="filhos_sim" value="Sim" onchange="toggleField('filhos_extra', true)">
+            <input class="form-check-input" type="radio" name="tem_filhos" id="filhos_sim" value="Sim" {{ 'checked' if ultima and ultima.tem_filhos == 'Sim' }} onchange="toggleField('filhos_extra', true)" {{ 'disabled' if readonly }} required>
             <label class="form-check-label" for="filhos_sim">Sim</label>
           </div>
         </div>
-        <div id="filhos_extra" class="conditional-field">
+        <div id="filhos_extra" class="conditional-field" style="{{ 'display:block;' if ultima and ultima.tem_filhos == 'Sim' }}">
           <label class="form-label">Quantos?</label>
-          <input type="text" name="quantos_filhos" id="qtd_filhos" class="form-control" placeholder="Ex: 01" maxlength="2">
+          <input type="text" name="quantos_filhos" id="qtd_filhos" class="form-control" placeholder="Ex: 01" maxlength="2" value="{{ ultima.quantos_filhos if ultima else '' }}" {{ 'readonly' if readonly }}>
         </div>
       </div>
 
@@ -309,40 +326,43 @@
         <label class="form-label">Pratica atividade física?</label>
         <div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="pratica_atividade_fisica" id="ativ_nao" value="Não" checked onchange="toggleField('ativ_extra', false)">
+            <input class="form-check-input" type="radio" name="pratica_atividade_fisica" id="ativ_nao" value="Não" {{ 'checked' if ultima and ultima.pratica_atividade_fisica == 'Não' }} onchange="toggleField('ativ_extra', false)" {{ 'disabled' if readonly }} required>
             <label class="form-check-label" for="ativ_nao">Não</label>
           </div>
           <div class="form-check form-check-inline">
-            <input class="form-check-input" type="radio" name="pratica_atividade_fisica" id="ativ_sim" value="Sim" onchange="toggleField('ativ_extra', true)">
+            <input class="form-check-input" type="radio" name="pratica_atividade_fisica" id="ativ_sim" value="Sim" {{ 'checked' if ultima and ultima.pratica_atividade_fisica == 'Sim' }} onchange="toggleField('ativ_extra', true)" {{ 'disabled' if readonly }} required>
             <label class="form-check-label" for="ativ_sim">Sim</label>
           </div>
         </div>
-        <div id="ativ_extra" class="conditional-field">
+        <div id="ativ_extra" class="conditional-field" style="{{ 'display:block;' if ultima and ultima.pratica_atividade_fisica == 'Sim' }}">
           <label class="form-label">Qual? (Lutas, vôlei, futebol, natação, outros)</label>
-          <input type="text" name="qual_atividade_fisica" class="form-control" placeholder="Especifique">
+          <input type="text" name="qual_atividade_fisica" class="form-control" placeholder="Especifique" value="{{ ultima.qual_atividade_fisica if ultima else '' }}" {{ 'readonly' if readonly }}>
         </div>
       </div>
 
       <div class="row">
         <div class="col-md-4 mb-3">
           <label class="form-label">Possui computador/notebook pessoal?</label>
-          <select name="possui_computador" class="form-select" required>
-            <option>Sim</option>
-            <option>Não</option>
+          <select name="possui_computador" class="form-select" required {{ 'disabled' if readonly }}>
+            <option value="">Selecione...</option>
+            <option {{ 'selected' if ultima and ultima.possui_computador == 'Sim' }}>Sim</option>
+            <option {{ 'selected' if ultima and ultima.possui_computador == 'Não' }}>Não</option>
           </select>
         </div>
         <div class="col-md-4 mb-3">
           <label class="form-label">Tem acesso à internet em casa?</label>
-          <select name="acesso_internet" class="form-select" required>
-            <option>Sim</option>
-            <option>Não</option>
+          <select name="acesso_internet" class="form-select" required {{ 'disabled' if readonly }}>
+            <option value="">Selecione...</option>
+            <option {{ 'selected' if ultima and ultima.acesso_internet == 'Sim' }}>Sim</option>
+            <option {{ 'selected' if ultima and ultima.acesso_internet == 'Não' }}>Não</option>
           </select>
         </div>
         <div class="col-md-4 mb-3">
           <label class="form-label">Dificuldade com tecnologias?</label>
-          <select name="dificuldade_tecnologia" class="form-select" required>
-            <option>Sim</option>
-            <option>Não</option>
+          <select name="dificuldade_tecnologia" class="form-select" required {{ 'disabled' if readonly }}>
+            <option value="">Selecione...</option>
+            <option {{ 'selected' if ultima and ultima.dificuldade_tecnologia == 'Sim' }}>Sim</option>
+            <option {{ 'selected' if ultima and ultima.dificuldade_tecnologia == 'Não' }}>Não</option>
           </select>
         </div>
       </div>
@@ -351,75 +371,90 @@
 
       <div class="mb-3">
         <label class="form-label">Como geralmente se transporta até a faculdade?</label>
-        <select name="meio_transporte" class="form-select" required>
+        <select name="meio_transporte" class="form-select" required {{ 'disabled' if readonly }}>
           <option value="">Selecione...</option>
-          <option>Carro</option>
-          <option>Moto</option>
-          <option>Ônibus</option>
-          <option>APPs de transporte</option>
-          <option>Bicicleta</option>
-          <option>Nenhum</option>
+          <option {{ 'selected' if ultima and ultima.meio_transporte == 'Carro' }}>Carro</option>
+          <option {{ 'selected' if ultima and ultima.meio_transporte == 'Moto' }}>Moto</option>
+          <option {{ 'selected' if ultima and ultima.meio_transporte == 'Ônibus' }}>Ônibus</option>
+          <option {{ 'selected' if ultima and ultima.meio_transporte == 'APPs de transporte' }}>APPs de transporte</option>
+          <option {{ 'selected' if ultima and ultima.meio_transporte == 'Bicicleta' }}>Bicicleta</option>
+          <option {{ 'selected' if ultima and ultima.meio_transporte == 'Nenhum' }}>Nenhum</option>
         </select>
       </div>
 
       <div class="mb-3">
         <label class="form-label">Enfrenta dificuldade ou limitações para frequentar o curso?</label>
-        <select name="dificuldade_frequencia" class="form-select" required>
-          <option>Não</option>
-          <option>Tempo</option>
-          <option>Período</option>
-          <option>Transporte/Deslocamento</option>
-          <option>Limitações tecnológicas</option>
-          <option>Limitações de saúde</option>
-          <option>Outros</option>
+        <select name="dificuldade_frequencia" class="form-select" required {{ 'disabled' if readonly }}>
+          <option value="">Selecione...</option>
+          <option {{ 'selected' if ultima and ultima.dificuldade_frequencia == 'Não' }}>Não</option>
+          <option {{ 'selected' if ultima and ultima.dificuldade_frequencia == 'Tempo' }}>Tempo</option>
+          <option {{ 'selected' if ultima and ultima.dificuldade_frequencia == 'Período' }}>Período</option>
+          <option {{ 'selected' if ultima and ultima.dificuldade_frequencia == 'Transporte/Deslocamento' }}>Transporte/Deslocamento</option>
+          <option {{ 'selected' if ultima and ultima.dificuldade_frequencia == 'Limitações tecnológicas' }}>Limitações tecnológicas</option>
+          <option {{ 'selected' if ultima and ultima.dificuldade_frequencia == 'Limitações de saúde' }}>Limitações de saúde</option>
+          <option {{ 'selected' if ultima and ultima.dificuldade_frequencia == 'Outros' }}>Outros</option>
         </select>
       </div>
 
       <div class="mb-3">
         <label class="form-label">Como você se alimenta na instituição?</label>
-        <select name="forma_alimentacao" class="form-select" required>
+        <select name="forma_alimentacao" class="form-select" required {{ 'disabled' if readonly }}>
           <option value="">Selecione...</option>
-          <option>Trago comida de casa.</option>
-          <option>Compro na cantina da instituição.</option>
-          <option>Compro comida fora da instituição.</option>
-          <option>Não costumo me alimentar na instituição.</option>
+          <option {{ 'selected' if ultima and ultima.forma_alimentacao == 'Trago comida de casa.' }}>Trago comida de casa.</option>
+          <option {{ 'selected' if ultima and ultima.forma_alimentacao == 'Compro na cantina da instituição.' }}>Compro na cantina da instituição.</option>
+          <option {{ 'selected' if ultima and ultima.forma_alimentacao == 'Compro comida fora da instituição.' }}>Compro comida fora da instituição.</option>
+          <option {{ 'selected' if ultima and ultima.forma_alimentacao == 'Não costumo me alimentar na instituição.' }}>Não costumo me alimentar na instituição.</option>
         </select>
       </div>
 
       <div class="row">
         <div class="col-md-6 mb-3">
           <label class="form-label">Meio de comunicação que mais usa:</label>
-          <select name="meio_comunicacao" class="form-select" required>
-            <option>Redes sociais</option>
-            <option>Televisão</option>
-            <option>Rádio</option>
-            <option>Jornais</option>
-            <option>Sites de notícia</option>
+          <select name="meio_comunicacao" class="form-select" required {{ 'disabled' if readonly }}>
+            <option value="">Selecione...</option>
+            <option {{ 'selected' if ultima and ultima.meio_comunicacao == 'Redes sociais' }}>Redes sociais</option>
+            <option {{ 'selected' if ultima and ultima.meio_comunicacao == 'Televisão' }}>Televisão</option>
+            <option {{ 'selected' if ultima and ultima.meio_comunicacao == 'Rádio' }}>Rádio</option>
+            <option {{ 'selected' if ultima and ultima.meio_comunicacao == 'Jornais' }}>Jornais</option>
+            <option {{ 'selected' if ultima and ultima.meio_comunicacao == 'Sites de notícia' }}>Sites de notícia</option>
           </select>
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Como conheceu a FMP?</label>
-          <select name="meio_divulgacao" class="form-select" required>
-            <option>Instagram</option>
-            <option>Facebook</option>
-            <option>Amigos/Familiares</option>
-            <option>Site oficial</option>
-            <option>Visita à instituição</option>
-            <option>Outro</option>
+          <select name="meio_divulgacao" class="form-select" required {{ 'disabled' if readonly }}>
+            <option value="">Selecione...</option>
+            <option {{ 'selected' if ultima and ultima.meio_divulgacao == 'Instagram' }}>Instagram</option>
+            <option {{ 'selected' if ultima and ultima.meio_divulgacao == 'Facebook' }}>Facebook</option>
+            <option {{ 'selected' if ultima and ultima.meio_divulgacao == 'Amigos/Familiares' }}>Amigos/Familiares</option>
+            <option {{ 'selected' if ultima and ultima.meio_divulgacao == 'Site oficial' }}>Site oficial</option>
+            <option {{ 'selected' if ultima and ultima.meio_divulgacao == 'Visita à instituição' }}>Visita à instituição</option>
+            <option {{ 'selected' if ultima and ultima.meio_divulgacao == 'Outro' }}>Outro</option>
           </select>
         </div>
       </div>
 
       <div class="mb-3">
         <label class="form-label">Você segue a FMP no Instagram ou Facebook?</label>
-        <select name="segue_redes_sociais" class="form-select" required>
-          <option>Sim</option>
-          <option>Não</option>
+        <select name="segue_redes_sociais" class="form-select" required {{ 'disabled' if readonly }}>
+          <option value="">Selecione...</option>
+          <option {{ 'selected' if ultima and ultima.segue_redes_sociais == 'Sim' }}>Sim</option>
+          <option {{ 'selected' if ultima and ultima.segue_redes_sociais == 'Não' }}>Não</option>
         </select>
       </div>
 
-      <button type="submit" class="btn btn-submit shadow-sm">Finalizar Matrícula / Rematrícula</button>
+      {% if not readonly %}
+      <button type="submit" class="btn btn-submit shadow-sm">Finalizar {{ tipo }}</button>
+      {% else %}
+      <div class="alert alert-info text-center">
+          Seu formulário de {{ tipo }} foi enviado com sucesso!
+      </div>
+      {% endif %}
+
+      {% if current_user.cargo != 'Aluno' %}
       <a href="{{ url_for('analises') }}" class="btn btn-outline-secondary w-100 mt-2">Voltar ao Painel</a>
+      {% else %}
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-danger w-100 mt-2">Sair do Portal</a>
+      {% endif %}
     </form>
   </div>
 

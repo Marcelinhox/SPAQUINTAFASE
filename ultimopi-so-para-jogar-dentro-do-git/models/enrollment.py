@@ -11,6 +11,7 @@ class Enrollment(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('usuario.id'), nullable=False)
+    tipo_registro = db.Column(db.String(20), nullable=False) # Matrícula ou Rematrícula
 
     # Pergunta 1: E-mail (já temos no User, mas podemos repetir ou puxar do User)
     email = db.Column(db.String(120), nullable=False)

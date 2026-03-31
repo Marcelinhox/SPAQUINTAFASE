@@ -27,6 +27,7 @@ class User(db.Model, UserMixin):
     cargo = db.Column(db.String(50), nullable=False)
     senha_hash = db.Column(db.String(128), nullable=False)
     cpf = db.Column(db.String(14), unique=True, nullable=True)
+    numero_matricula = db.Column(db.String(20), unique=True, nullable=True)
     data_cadastro = db.Column(db.DateTime(timezone=True), default=agora_br)
     status = db.Column(db.Enum(StatusEnum), default=StatusEnum.ATIVO)
 
