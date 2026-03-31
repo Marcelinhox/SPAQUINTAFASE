@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>SPA — Recuperar Senha</title>
+  <title>FMP — Recuperar Senha</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     :root{
       --branco: #FFFFFF;
-      --laranja: #E78E74;
+      --vermelho: #C62828;
       --azul: #0B3353;
       --radius-xl: 14px;
       --card-width: 360px;
@@ -31,7 +31,7 @@
     .btn-primary{background:var(--azul);color:var(--branco);box-shadow:0 8px 20px rgba(11,51,83,0.08);}
     .btn-primary:hover{opacity:.95;}
     .forgot{font-size:13px;color:var(--azul);text-decoration:none;font-weight:600;}
-    .forgot:hover{color:var(--laranja);}
+    .forgot:hover{color:var(--vermelho);}
     .small-note{font-size:13px;color:rgba(11,51,83,0.7);text-align:center;margin-top:8px;}
     @media(min-width:900px){
   .center-wrap{
@@ -48,10 +48,10 @@
 <body>
   <main class="center-wrap" role="main">
     <section class="logo">
-      <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo SPA — Sistema de Perfil Discente" />
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo FMP — Faculdade Municipal de Palhoça" />
       <div class="brand-sub">
-        <div style="font-size:18px;font-weight:700;color:var(--azul)">SPA</div>
-        <div style="font-size:13px;color:rgba(11,51,83,0.8);margin-top:2px">Sistema de Perfil Discente</div>
+        <div style="font-size:18px;font-weight:700;color:var(--azul)">FMP</div>
+        <div style="font-size:13px;color:rgba(11,51,83,0.8);margin-top:2px">Faculdade Municipal de Palhoça</div>
       </div>
     </section>
 
@@ -75,7 +75,7 @@
         {% if messages %}
           <ul style="margin-top:10px;list-style:none;padding:0;">
           {% for category, msg in messages %}
-<li style="color:{% if category == 'danger' %}#c00{% elif category == 'success' %}#0a0{% else %}#E78E74{% endif %}; font-size:14px;">
+<li style="color:{% if category == 'danger' %}#c00{% elif category == 'success' %}#0a0{% else %}#C62828{% endif %}; font-size:14px;">
   {{ msg }}
 </li>
           {% endfor %}

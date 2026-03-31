@@ -95,15 +95,52 @@ function deleteFile(filename) {
     });
 }
 
+// Quando muda a origem dos dados
+qs('dataOrigin')?.addEventListener('change', () => {
+  const origin = qs('dataOrigin').value;
+  if (origin === 'db') {
+    qs('csvSelectors').style.display = 'none';
+    const compareCardBody = qs('arquivoCompare').closest('.card-body');
+    if (compareCardBody) {
+        const note = compareCardBody.querySelector('p.small.text-muted.mb-2');
+        if (note) note.style.display = 'none';
+    }
+    qs('arquivoCompare').style.display = 'none';
+    qs('btnGerarComparar').style.display = 'none';
+
+    // Trigger columns load for DB
+    loadColumns('__DB_DATA__');
+  } else {
+    qs('csvSelectors').style.display = 'block';
+    qs('arquivoCompare').style.display = 'block';
+    qs('btnGerarComparar').style.display = 'block';
+    const compareCardBody = qs('arquivoCompare').closest('.card-body');
+    if (compareCardBody) {
+        const note = compareCardBody.querySelector('p.small.text-muted.mb-2');
+        if (note) note.style.display = 'block';
+    }
+    qs('colunaSelect').innerHTML = '<option value="">Selecione um arquivo primeiro</option>';
+    qs('colunaGroupBy').innerHTML = '<option value="">Nenhum agrupamento</option>';
+    qs('filtersArea').innerHTML = '';
+  }
+});
+
 
 // Quando muda o arquivo base: carregar colunas / filtros
 qs('arquivoSelect')?.addEventListener('change', () => {
   const filename = qs('arquivoSelect').value;
-  qs('colunaSelect').innerHTML = '<option value="">Selecione um arquivo primeiro</option>';
+  loadColumns(filename);
+});
+
+function loadColumns(filename) {
+  qs('colunaSelect').innerHTML = '<option value="">Carregando colunas...</option>';
   qs('colunaGroupBy').innerHTML = '<option value="">Nenhum agrupamento</option>';
   qs('filtersArea').innerHTML = '';
 
-  if (!filename) return;
+  if (!filename) {
+    qs('colunaSelect').innerHTML = '<option value="">Selecione um arquivo primeiro</option>';
+    return;
+  }
 
   fetch('/api/columns', {
     method: 'POST',
@@ -143,7 +180,7 @@ qs('arquivoSelect')?.addEventListener('change', () => {
       });
     })
     .catch(() => showError('Erro ao buscar colunas.'));
-});
+}
 
 function safeId(s) { return String(s).replace(/\s+/g, '_').replace(/[^\w_-]/g, ''); }
 
@@ -217,9 +254,9 @@ function downloadPlotlyPNG(divId) {
 }
 
 // Gerar sem comparar
-// Gerar sem comparar
 qs('btnGerar')?.addEventListener('click', () => {
-  const filename = qs('arquivoSelect').value;
+  const origin = qs('dataOrigin').value;
+  const filename = origin === 'db' ? '__DB_DATA__' : qs('arquivoSelect').value;
   const coluna = qs('colunaSelect').value;
 
   let tipo = qs('tipoSelect').value;     // bar/pie/line/histograma/texto
@@ -266,7 +303,7 @@ qs('btnGerar')?.addEventListener('click', () => {
       </div>
 
       <div class="card-body">
-          <pre id="reportText" class="p-3 bg-light border rounded" 
+          <pre id="reportText" class="p-3 bg-light border rounded"
                style="white-space: pre-wrap; font-size: 14px;">${js.relatorio_texto}</pre>
       </div>
   </div>
@@ -302,8 +339,10 @@ qs('btnGerar')?.addEventListener('click', () => {
 
 
 // Gerar + comparar
-// Gerar + comparar
 qs('btnGerarComparar')?.addEventListener('click', () => {
+  const origin = qs('dataOrigin').value;
+  if (origin === 'db') return;
+
   const filename = qs('arquivoSelect').value;
   const compare = qs('arquivoCompare').value;
   const coluna = qs('colunaSelect').value;
@@ -368,4 +407,3 @@ function downloadReportTXT() {
   a.click();
   URL.revokeObjectURL(url);
 }
-

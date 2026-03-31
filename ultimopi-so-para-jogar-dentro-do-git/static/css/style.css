@@ -1,6 +1,6 @@
 :root{
   --azul: #0B3353;
-  --laranja: #E78E74;
+  --vermelho: #C62828;
   --branco: #FFFFFF;
   --muted: rgba(11,51,83,0.65);
   --card-radius: 12px;
@@ -88,9 +88,9 @@ body {
   font-weight:700;
 }
 .btn-outline-primary:hover {
-  background: var(--laranja);
+  background: var(--vermelho);
   color: var(--branco);
-  border-color: var(--laranja);
+  border-color: var(--vermelho);
 }
 
 /* Grafico container cards */

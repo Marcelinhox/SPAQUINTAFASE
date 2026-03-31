@@ -16,6 +16,7 @@ from config import Config
 from models.user import db, bcrypt, User
 from models.log import Log
 from models.recuperacao_senha import RecuperacaoSenha
+from models.enrollment import Enrollment
 
 
 
@@ -46,6 +47,7 @@ admin = Admin(app, name='Painel Administrativo')
 admin.add_view(ModelView(User, db.session))
 admin.add_view(ModelView(Log, db.session))
 admin.add_view(ModelView(RecuperacaoSenha, db.session))
+admin.add_view(ModelView(Enrollment, db.session))
 
 #função para definir fuso horario do brasil
 def agora_br():
@@ -81,6 +83,64 @@ def _serializer():
     return URLSafeTimedSerializer(app.config['SECRET_KEY'])
 
 # ---------------- ROTAS ----------------
+
+@app.route('/matricula', methods=['GET', 'POST'])
+@login_required
+def matricula():
+    if request.method == 'POST':
+        try:
+            # Puxa dados do formulário
+            nova_matricula = Enrollment(
+                user_id=current_user.id,
+                email=current_user.email,
+                periodo_ingresso=request.form.get('periodo_ingresso'),
+                curso=request.form.get('curso'),
+                fase=request.form.get('fase'),
+                tem_deficiencia=request.form.get('tem_deficiencia'),
+                qual_deficiencia=request.form.get('qual_deficiencia'),
+                faixa_etaria=request.form.get('faixa_etaria'),
+                cor_raca=request.form.get('cor_raca'),
+                genero=request.form.get('genero'),
+                cidade=request.form.get('cidade'),
+                tipo_moradia=request.form.get('tipo_moradia'),
+                escolaridade=request.form.get('escolaridade'),
+                trabalha=request.form.get('trabalha'),
+                trabalha_na_area=request.form.get('trabalha_na_area'),
+                atividade_principal=request.form.get('atividade_principal'),
+                jornada_trabalho=request.form.get('jornada_trabalho'),
+                tem_filhos=request.form.get('tem_filhos'),
+                quantos_filhos=request.form.get('quantos_filhos'),
+                faixa_renda=request.form.get('faixa_renda'),
+                pratica_atividade_fisica=request.form.get('pratica_atividade_fisica'),
+                qual_atividade_fisica=request.form.get('qual_atividade_fisica'),
+                possui_computador=request.form.get('possui_computador'),
+                acesso_internet=request.form.get('acesso_internet'),
+                dificuldade_tecnologia=request.form.get('dificuldade_tecnologia'),
+                meio_transporte=request.form.get('meio_transporte'),
+                dificuldade_frequencia=request.form.get('dificuldade_frequencia'),
+                forma_alimentacao=request.form.get('forma_alimentacao'),
+                meio_comunicacao=request.form.get('meio_comunicacao'),
+                meio_divulgacao=request.form.get('meio_divulgacao'),
+                segue_redes_sociais=request.form.get('segue_redes_sociais')
+            )
+            db.session.add(nova_matricula)
+            db.session.commit()
+
+            # Log
+            log = Log(id_usuario=current_user.id, acao='Matrícula/Rematrícula',
+                      descricao=f'Usuário realizou matrícula/rematrícula para {nova_matricula.periodo_ingresso}',
+                      ip=request.remote_addr)
+            db.session.add(log)
+            db.session.commit()
+
+            flash('Matrícula/Rematrícula realizada com sucesso!', 'success')
+            return redirect(url_for('analises'))
+        except Exception as e:
+            db.session.rollback()
+            app.logger.exception("Erro ao salvar matrícula: %s", e)
+            flash('Erro ao processar matrícula. Tente novamente.', 'danger')
+
+    return render_template('matricula.html')
 
 @app.route('/')
 def home():
@@ -508,7 +568,49 @@ def api_columns():
         return jsonify(error="Nenhum arquivo selecionado"), 400
 
     try:
-        df = load_csv(filename)
+        if filename == "__DB_DATA__":
+            # Fetch from DB and convert to DF to get columns
+            all_enrollments = Enrollment.query.all()
+            if not all_enrollments:
+                return jsonify(error="Nenhum dado de matrícula encontrado no banco."), 400
+
+            # List of columns to include in analysis (excluding ID and User ID)
+            data_list = []
+            for e in all_enrollments:
+                data_list.append({
+                    "Período de Ingresso": e.periodo_ingresso,
+                    "Curso": e.curso,
+                    "Fase": e.fase,
+                    "Tem Deficiência": e.tem_deficiencia,
+                    "Qual Deficiência": e.qual_deficiencia,
+                    "Faixa Etária": e.faixa_etaria,
+                    "Cor/Raça": e.cor_raca,
+                    "Gênero": e.genero,
+                    "Cidade": e.cidade,
+                    "Tipo de Moradia": e.tipo_moradia,
+                    "Escolaridade": e.escolaridade,
+                    "Trabalha": e.trabalha,
+                    "Trabalha na Área": e.trabalha_na_area,
+                    "Atividade Principal": e.atividade_principal,
+                    "Jornada de Trabalho": e.jornada_trabalho,
+                    "Tem Filhos": e.tem_filhos,
+                    "Quantos Filhos": e.quantos_filhos,
+                    "Faixa de Renda": e.faixa_renda,
+                    "Pratica Atividade Física": e.pratica_atividade_fisica,
+                    "Qual Atividade Física": e.qual_atividade_fisica,
+                    "Possui Computador": e.possui_computador,
+                    "Acesso Internet": e.acesso_internet,
+                    "Dificuldade Tecnologia": e.dificuldade_tecnologia,
+                    "Meio de Transporte": e.meio_transporte,
+                    "Dificuldade Frequência": e.dificuldade_frequencia,
+                    "Forma de Alimentação": e.forma_alimentacao,
+                    "Meio de Comunicação": e.meio_comunicacao,
+                    "Meio de Divulgação": e.meio_divulgacao,
+                    "Segue Redes Sociais": e.segue_redes_sociais
+                })
+            df = pd.DataFrame(data_list)
+        else:
+            df = load_csv(filename)
     except Exception as e:
         return jsonify(error=str(e)), 400
 
@@ -543,9 +645,49 @@ def api_grafico():
 
     # carrega base
     try:
-        df1 = load_csv(filename)
+        if filename == "__DB_DATA__":
+            all_enrollments = Enrollment.query.all()
+            if not all_enrollments:
+                return jsonify(error="Nenhum dado de matrícula encontrado no banco."), 400
+
+            data_list = []
+            for e in all_enrollments:
+                data_list.append({
+                    "Período de Ingresso": e.periodo_ingresso,
+                    "Curso": e.curso,
+                    "Fase": e.fase,
+                    "Tem Deficiência": e.tem_deficiencia,
+                    "Qual Deficiência": e.qual_deficiencia,
+                    "Faixa Etária": e.faixa_etaria,
+                    "Cor/Raça": e.cor_raca,
+                    "Gênero": e.genero,
+                    "Cidade": e.cidade,
+                    "Tipo de Moradia": e.tipo_moradia,
+                    "Escolaridade": e.escolaridade,
+                    "Trabalha": e.trabalha,
+                    "Trabalha na Área": e.trabalha_na_area,
+                    "Atividade Principal": e.atividade_principal,
+                    "Jornada de Trabalho": e.jornada_trabalho,
+                    "Tem Filhos": e.tem_filhos,
+                    "Quantos Filhos": e.quantos_filhos,
+                    "Faixa de Renda": e.faixa_renda,
+                    "Pratica Atividade Física": e.pratica_atividade_fisica,
+                    "Qual Atividade Física": e.qual_atividade_fisica,
+                    "Possui Computador": e.possui_computador,
+                    "Acesso Internet": e.acesso_internet,
+                    "Dificuldade Tecnologia": e.dificuldade_tecnologia,
+                    "Meio de Transporte": e.meio_transporte,
+                    "Dificuldade Frequência": e.dificuldade_frequencia,
+                    "Forma de Alimentação": e.forma_alimentacao,
+                    "Meio de Comunicação": e.meio_comunicacao,
+                    "Meio de Divulgação": e.meio_divulgacao,
+                    "Segue Redes Sociais": e.segue_redes_sociais
+                })
+            df1 = pd.DataFrame(data_list)
+        else:
+            df1 = load_csv(filename)
     except Exception as e:
-        return jsonify(error=f"Erro ao abrir arquivo base: {e}"), 400
+        return jsonify(error=f"Erro ao abrir fonte de dados base: {e}"), 400
 
     # checa existência das colunas na base
     if coluna not in df1.columns:

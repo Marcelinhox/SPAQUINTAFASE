@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>SPA — Cadastro</title>
+  <title>FMP — Cadastro</title>
 
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
   <style>
     :root{
       --branco: #FFFFFF;
-      --laranja: #E78E74;
+      --vermelho: #C62828;
       --azul: #0B3353;
       --radius-xl: 14px;
       --card-width: 360px;
@@ -118,9 +118,9 @@
       font-weight:700;
     }
     .btn-outline:hover{
-      background:var(--laranja);
+      background:var(--vermelho);
       color:var(--branco);
-      border-color:var(--laranja);
+      border-color:var(--vermelho);
     }
     .small-note{
       font-size:13px;
@@ -137,10 +137,10 @@
 <body>
   <main class="center-wrap" role="main">
     <section class="logo">
-      <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo SPA — Sistema de Perfil Discente" />
+      <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo FMP — Faculdade Municipal de Palhoça" />
       <div class="brand-sub">
-        <div style="font-size:18px;font-weight:700;color:var(--azul)">SPA</div>
-        <div style="font-size:13px;color:rgba(11,51,83,0.8);margin-top:2px">Sistema de Perfil Discente</div>
+        <div style="font-size:18px;font-weight:700;color:var(--azul)">FMP</div>
+        <div style="font-size:13px;color:rgba(11,51,83,0.8);margin-top:2px">Faculdade Municipal de Palhoça</div>
       </div>
     </section>
 
@@ -233,7 +233,7 @@
             style="color:
               {% if category == 'danger' %}#c00
               {% elif category == 'success' %}#0a0
-              {% else %}#E78E74
+              {% else %}#C62828
               {% endif %};
               font-size:14px;"
           >
