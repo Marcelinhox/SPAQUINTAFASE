@@ -2,7 +2,7 @@ import os
 
 class Config:
     SECRET_KEY = 'sua_chave_secreta_aqui'
-    SQLALCHEMY_DATABASE_URI = 'mysql+pymysql://root:Marcelo1!@localhost/spa'
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///spa.db'
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     # Configuração de e-mail (SSL)
